@@ -1,7 +1,7 @@
 name: now_app
 description: "Now / الآن - Iranian calendar, clock and reminders"
 publish_to: "none"
-version: 0.6.0+12
+version: 0.6.1+13
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -19,6 +19,7 @@ dependencies:
   flutter_local_notifications: ">=19.0.0 <20.0.0"
   timezone: ">=0.9.4 <1.0.0"
   url_launcher: ^6.3.0
+  image: ">=4.2.0 <5.0.0"
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.1

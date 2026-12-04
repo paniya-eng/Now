@@ -21,6 +21,7 @@ class Reminder {
     this.repeatN = 1,
     this.updatedAt = 0,
     this.deleted = false,
+    this.askReport = true,
     List<Map<String, dynamic>>? log,
   }) : log = log ?? [];
   final String id;
@@ -35,13 +36,16 @@ class Reminder {
   int updatedAt;
   bool deleted;
 
-  /// گردش کار: {t: زمان (ms)، k: نوع، x: متن گزارش}
+  /// آیا برای این یادآوری، پنجرهٔ ثبت گزارش (هر N دقیقه) نمایش داده شود؟
+  bool askReport;
+
+  /// گردش کار: {t: زمان (ms)، k: نوع، x: متن گزارش، img: نام تصویر}
   final List<Map<String, dynamic>> log;
 
   Map<String, dynamic> toJson() => {
         'id': id, 'title': title, 't': time.millisecondsSinceEpoch, 'done': done,
         'note': note, 'cat': catId, 'img': image, 'rt': repeatType, 'rn': repeatN,
-        'u': updatedAt, 'del': deleted, 'log': log,
+        'u': updatedAt, 'del': deleted, 'log': log, 'rep': askReport,
       };
   factory Reminder.fromJson(Map<String, dynamic> m) => Reminder(
         id: m['id'] as String,
@@ -55,6 +59,7 @@ class Reminder {
         repeatN: (m['rn'] as int?) ?? 1,
         updatedAt: (m['u'] as int?) ?? 0,
         deleted: (m['del'] as bool?) ?? false,
+        askReport: (m['rep'] as bool?) ?? true,
         log: ((m['log'] as List?) ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList(),
       );
 }

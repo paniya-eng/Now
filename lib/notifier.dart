@@ -49,7 +49,8 @@ class Notifier {
     try {
       final active = app.reminders.where((r) => !r.done).toList();
       final sig = [
-        for (final r in active) '${r.id}@${r.time.millisecondsSinceEpoch}:${r.title}',
+        for (final r in active) '${r.id}@${r.time.millisecondsSinceEpoch}:${r.title}:${r.askReport}',
+        'R${app.reportDue}',
         'L${app.leads.toList()..sort()}', _sound(), 'S${app.silentAfter}', 'O${app.clockOffsetMin}', 'F${app.followUpMin}', Tr.lang,
         'A${app.accentValue}', 'H${app.h24}',
       ].join('|');
@@ -69,10 +70,11 @@ class Notifier {
         final base = _base(r);
         final body = r.note.isNotEmpty ? r.note : fmtTime(r.time);
         if (real.isAfter(nowReal)) _note(await _one(base, r.title, body, real));
-        if (app.followUpMin > 0) {
-          final fu = real.add(Duration(minutes: app.followUpMin));
-          if (fu.isAfter(nowReal)) {
-            _note(await _one(base + 13, (Tr.fa ? 'پیگیری: ' : 'Follow-up: ') + r.title, body, fu));
+        // اعلان‌های ثبت گزارش (وقتی هنوز زنگ نخورده، از N دقیقه بعد از موعد حساب می‌شود)
+        if (app.followUpMin > 0 && r.askReport && !app.reportDue.containsKey(r.id)) {
+          for (var k = 0; k < 6; k++) {
+            final at = real.add(Duration(minutes: app.followUpMin * (k + 1)));
+            if (at.isAfter(nowReal)) _note(await _oneReport(_reportId(r, k), r.title, at));
           }
         }
         var i = 0;
@@ -82,6 +84,18 @@ class Notifier {
           final at = real.subtract(Duration(minutes: m));
           if (at.isAfter(nowReal)) {
             _note(await _one(base + i, r.title, Tr.fa ? 'تا ${leadLabel(m)} دیگر' : 'In ${leadLabel(m)}', at));
+          }
+        }
+      }
+      // گزارش‌هایی که منتظر نوشتن‌اند (حتی اگر یادآوری انجام شده باشد)
+      if (app.followUpMin > 0) {
+        for (final e in app.reportDue.entries) {
+          final r = app.byId(e.key);
+          if (r == null || !r.askReport) continue;
+          final first = DateTime.fromMillisecondsSinceEpoch(e.value).subtract(off);
+          final start = first.isAfter(nowReal) ? first : nowReal.add(const Duration(minutes: 1));
+          for (var k = 0; k < 6; k++) {
+            _note(await _oneReport(_reportId(r, k), r.title, start.add(Duration(minutes: app.followUpMin * k))));
           }
         }
       }
@@ -114,6 +128,28 @@ class Notifier {
         timeoutAfter: app.silentAfter > 0 ? app.silentAfter * 60000 : null,
       ),
     );
+    return _zoned(id, title, body, when, details);
+  }
+
+  static int _reportId(Reminder r, int k) => 0x20000000 + (r.id.hashCode & 0x3fffff) * 8 + k;
+
+  /// اعلان ساده (بدون زنگ هشدار) برای نوشتن گزارش
+  static Future<String?> _oneReport(int id, String title, DateTime when) {
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'now_report',
+        Tr.fa ? 'ثبت گزارش' : 'Report prompts',
+        channelDescription: 'Reminders to write a report',
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        visibility: NotificationVisibility.public,
+      ),
+    );
+    return _zoned(id, (Tr.fa ? 'ثبت گزارش: ' : 'Report: ') + title, Tr.fa ? 'برای نوشتن گزارش لمس کن' : 'Tap to write your report', when, details);
+  }
+
+  static Future<String?> _zoned(int id, String title, String body, DateTime when, NotificationDetails details) async {
     final at = tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, when.millisecondsSinceEpoch);
     try {
       await _fln.zonedSchedule(id, title, body, at, details, androidScheduleMode: AndroidScheduleMode.alarmClock);
@@ -141,7 +177,7 @@ class Notifier {
     if (!supported) return;
     try {
       final base = _base(r);
-      for (var i = 0; i <= 13; i++) {
+      for (var i = 0; i <= 12; i++) {
         await _fln.cancel(base + i);
       }
     } catch (_) {}

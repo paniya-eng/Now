@@ -6,6 +6,7 @@ import 'category_page.dart';
 import 'data.dart';
 import 'fmt.dart';
 import 'jalali.dart';
+import 'report_dialog.dart';
 import 'strings.dart';
 import 'ui.dart';
 
@@ -35,6 +36,7 @@ class _ReminderFormState extends State<_ReminderForm> {
   late Jalali _d;
   late TimeOfDay _t;
   int _rt = 0, _rn = 1;
+  bool _ask = true;
   String? _cat;
   String? _img;
   String? _newImg;
@@ -53,6 +55,7 @@ class _ReminderFormState extends State<_ReminderForm> {
       _rt = e.repeatType;
       _rn = e.repeatN;
       _cat = e.catId;
+      _ask = e.askReport;
       _img = e.image;
     } else {
       _d = widget.date ?? Jalali.now();
@@ -81,10 +84,10 @@ class _ReminderFormState extends State<_ReminderForm> {
     final note = _n.text.trim();
     final e = widget.edit;
     if (e == null) {
-      app.addReminder(title: title, time: time, note: note, catId: _cat, image: _img, repeatType: _rt, repeatN: _rn);
+      app.addReminder(title: title, time: time, note: note, catId: _cat, image: _img, repeatType: _rt, repeatN: _rn, askReport: _ask);
     } else {
       final old = e.image;
-      app.updateReminder(e.id, title: title, time: time, note: note, catId: _cat, image: _img, repeatType: _rt, repeatN: _rn);
+      app.updateReminder(e.id, title: title, time: time, note: note, catId: _cat, image: _img, repeatType: _rt, repeatN: _rn, askReport: _ask);
       if (old != null && old != _img) app.gcImage(old);
     }
     _saved = true;
@@ -193,6 +196,12 @@ class _ReminderFormState extends State<_ReminderForm> {
           ),
           const SizedBox(height: 8),
           _FieldRow(icon: 'repeat', label: tr('repeat'), value: repeatText(_rt, _rn), onTap: _pickRepeat),
+          SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+            title: Text(tr('ask_report'), style: const TextStyle(fontSize: 14)),
+            value: _ask,
+            onChanged: (v) => setState(() => _ask = v),
+          ),
           _label(tr('category')),
           Wrap(spacing: 8, runSpacing: 8, children: [
             _catChip(null, tr('no_category'), Colors.grey),
@@ -352,6 +361,8 @@ class _LogSection extends StatefulWidget {
 
 class _LogSectionState extends State<_LogSection> {
   final TextEditingController _c = TextEditingController();
+  String? _img;
+  int _imgKey = 0;
 
   @override
   void dispose() {
@@ -397,13 +408,20 @@ class _LogSectionState extends State<_LogSection> {
                   style: FilledButton.styleFrom(backgroundColor: context.accent, foregroundColor: context.onAccent, minimumSize: const Size(0, 48)),
                   onPressed: () {
                     final t = _c.text.trim();
-                    if (t.isEmpty) return;
-                    app.addLog(widget.id, 'report', t);
+                    if (t.isEmpty && _img == null) return;
+                    app.addLog(widget.id, 'report', t, _img);
+                    app.reportSaved(widget.id);
                     _c.clear();
+                    setState(() {
+                      _img = null;
+                      _imgKey++;
+                    });
                   },
                   child: Text(tr('save_report')),
                 ),
               ]),
+              const SizedBox(height: 8),
+              ReportImageField(key: ValueKey(_imgKey), onChanged: (n) => _img = n),
               const SizedBox(height: 8),
               if (log.isEmpty)
                 Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(tr('no_log'), style: TextStyle(color: context.sub)))
@@ -423,6 +441,7 @@ class _LogSectionState extends State<_LogSection> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(_kind(e['k'] as String), style: const TextStyle(fontWeight: FontWeight.w600)),
                           if (((e['x'] as String?) ?? '').isNotEmpty) Text(e['x'] as String),
+                          if (e['img'] is String) Padding(padding: const EdgeInsets.only(top: 4), child: ImageThumb(e['img'] as String, size: 72)),
                           Ltr(child: Text(fmtStamp(DateTime.fromMillisecondsSinceEpoch(e['t'] as int)), style: TextStyle(fontSize: 12, color: context.sub))),
                         ]),
                       ),

@@ -87,13 +87,15 @@ class Tr {
     'feedback_subject': 'دیدگاه دربارهٔ Now / الآن', 'email_copied': 'ایمیل کپی شد', 'copy_email': 'کپی ایمیل',
     'about_desc': 'Now / الآن: تقویم شمسی، ساعت، یادآوری هوشمند با زنگ و گزارش، دسته‌بندی، ویجت و همگام‌سازی ویندوز و موبایل.',
     'server_group': 'سرور همگام‌سازی', 'general_group': 'ظاهر و زبان',
-    'followup': 'یادآوری پیگیری', 'followup_after': 'اگر انجام نشد، دوباره یادآوری کن بعد از', 'off': 'خاموش', 'followup_title': 'پیگیری یادآوری',
+    'followup': 'یادآوری پیگیری', 'followup_after': 'پنجرهٔ ثبت گزارش هر ... دقیقه (تا گزارش نوشته شود)', 'off': 'خاموش', 'followup_title': 'پیگیری یادآوری',
     'report_hint': 'گزارش (اختیاری)', 'save_report': 'ثبت گزارش', 'log_title': 'گزارش و گردش کار', 'log_created': 'ساخته شد', 'log_fired': 'یادآوری زد',
     'log_followup': 'یادآوری پیگیری', 'log_snooze': 'تعویق', 'log_done': 'انجام شد', 'log_report': 'گزارش', 'add_report': 'افزودن گزارش', 'no_log': 'هنوز موردی ثبت نشده',
     'custom_color': 'رنگ دلخواه', 'pick_color': 'انتخاب رنگ', 'exit_app': 'خروج کامل از برنامه',
     'close_min': 'دکمهٔ × پنجره را کوچک می‌کند و برنامه برای زنگ در پس‌زمینه می‌ماند',
     'widget_title': 'ویجت‌ها', 'widget_howto_android': 'ویجت اندروید: روی صفحهٔ اصلی گوشی انگشتت را نگه دار ← Widgets ← «Now / الآن» (دو مدل: سفید و شفاف) ← ویجت را روی صفحه بگذار.',
     'widget_howto_win': 'ویجت ویندوز: روی دکمهٔ زیر بزن؛ یک پنجرهٔ کوچک همیشه‌روی‌صفحه در گوشهٔ بالا-راست دسکتاپ باز می‌شود. با دکمهٔ ⤢ یا بستن پنجره به برنامه برمی‌گردی.',
+    'ask_report': 'درخواست ثبت گزارش برای این یادآوری', 'report_image_normal': 'عکس معمولی', 'report_image_crop': 'عکس برش‌خورده (مدرک)',
+    'crop_title': 'برش تصویر', 'crop_apply': 'اعمال',
     'select_date': 'انتخاب تاریخ', 'select_time': 'انتخاب ساعت', 'empty_title': 'عنوان را وارد کن',
   };
 
@@ -155,13 +157,15 @@ class Tr {
     'feedback_subject': 'Feedback about Now / الآن', 'email_copied': 'Email copied', 'copy_email': 'Copy email',
     'about_desc': 'Now / الآن: Jalali calendar, clock, smart reminders with alarm and reports, categories, widgets, and Windows–phone sync.',
     'server_group': 'Sync server', 'general_group': 'Look & language',
-    'followup': 'Follow-up reminder', 'followup_after': 'If not done, remind again after', 'off': 'Off', 'followup_title': 'Reminder follow-up',
+    'followup': 'Follow-up reminder', 'followup_after': 'Report window every ... minutes (until a report is written)', 'off': 'Off', 'followup_title': 'Reminder follow-up',
     'report_hint': 'Report (optional)', 'save_report': 'Save report', 'log_title': 'Report & workflow', 'log_created': 'Created', 'log_fired': 'Reminder rang',
     'log_followup': 'Follow-up reminder', 'log_snooze': 'Snoozed', 'log_done': 'Done', 'log_report': 'Report', 'add_report': 'Add report', 'no_log': 'Nothing recorded yet',
     'custom_color': 'Custom color', 'pick_color': 'Pick a color', 'exit_app': 'Quit app completely',
     'close_min': 'The × button minimizes the window and keeps the app running for alarms',
     'widget_title': 'Widgets', 'widget_howto_android': 'Android widget: long-press the home screen → Widgets → "Now / الآن" (two styles: white and transparent) → place it on the screen.',
     'widget_howto_win': 'Windows widget: tap the button below; a small always-on-top window opens at the top-right of the desktop. Use the ⤢ button or close the window to return to the app.',
+    'ask_report': 'Ask for a report on this reminder', 'report_image_normal': 'Normal photo', 'report_image_crop': 'Cropped photo (document)',
+    'crop_title': 'Crop image', 'crop_apply': 'Apply',
     'select_date': 'Select date', 'select_time': 'Select time', 'empty_title': 'Enter a title',
   };
 }

@@ -118,7 +118,8 @@ open class NowWidgetProvider : AppWidgetProvider() {
             val wd = dow % 7 // شنبه=0 ... جمعه=6
             val month = (if (fa) MONTHS_FA else MONTHS_EN)[jal[1] - 1]
             val weekday = (if (fa) DAYS_FA else DAYS_EN)[wd]
-            val dayText = if (fa) faDigits(jal[2].toString()) else jal[2].toString()
+            val dayPadded = jal[2].toString().padStart(2, '0')
+            val dayText = if (fa) faDigits(dayPadded) else dayPadded
             val yearText = if (fa) faDigits(jal[0].toString()) else jal[0].toString()
 
             val layout = when {
@@ -154,7 +155,7 @@ open class NowWidgetProvider : AppWidgetProvider() {
             val cardH = (hDp - 8f).coerceAtLeast(60f)
             val dateW = (wDp - 24f) * 5f / 11f
             val clockW = (wDp - 24f) * 6f / 11f
-            v.setTextViewTextSize(R.id.day, TypedValue.COMPLEX_UNIT_DIP, minOf(cardH * 0.46f, dateW * 0.55f))
+            v.setTextViewTextSize(R.id.day, TypedValue.COMPLEX_UNIT_DIP, minOf(cardH * 0.40f, dateW * 0.50f))
             v.setTextViewTextSize(R.id.wd_month, TypedValue.COMPLEX_UNIT_DIP, minOf(cardH * 0.12f, dateW * 0.12f))
             v.setTextViewTextSize(R.id.year, TypedValue.COMPLEX_UNIT_DIP, minOf(cardH * 0.11f, dateW * 0.11f))
             val clockSize = minOf(cardH * 0.34f, clockW * 0.30f)

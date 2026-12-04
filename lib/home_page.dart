@@ -84,7 +84,7 @@ class HeaderCards extends StatelessWidget {
                   style: const TextStyle(fontSize: 14),
                   textAlign: TextAlign.center,
                 ),
-                Text(nd(j.day),
+                Text(nd(j.day.toString().padLeft(2, '0')),
                     style: TextStyle(
                       fontSize: 64,
                       height: 1.1,

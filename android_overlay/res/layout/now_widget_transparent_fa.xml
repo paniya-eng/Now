@@ -16,7 +16,9 @@
         android:layout_weight="5"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="6dp">
+        android:paddingHorizontal="6dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="16dp">
 
             <TextView
                 android:id="@+id/wd_month"

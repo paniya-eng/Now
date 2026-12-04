@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -9,7 +10,7 @@ import 'data.dart';
 import 'jalali.dart';
 import 'strings.dart';
 
-const kVersion = '0.6.0';
+const kVersion = '0.6.1';
 
 final AppState app = AppState();
 
@@ -43,6 +44,7 @@ class AppState extends ChangeNotifier {
   List<String> customSounds = [];
   Map<String, int> alerted = {};
   Map<String, int> snoozedUntil = {};
+  Map<String, int> reportDue = {}; // یادآوری → زمان بعدی پنجرهٔ ثبت گزارش
 
   // حساب کاربری و همگام‌سازی
   String syncUrl = '';
@@ -98,6 +100,7 @@ class AppState extends ChangeNotifier {
         customSounds = ((m['csounds'] as List?) ?? []).map((e) => e as String).toList();
         alerted = ((m['alerted'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, v as int));
         snoozedUntil = ((m['snz'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, v as int));
+        reportDue = ((m['rdue'] as Map?) ?? {}).map((k, v) => MapEntry(k as String, v as int));
         categories = ((m['cats'] as List?) ?? [])
             .map((e) => ReminderCategory.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
@@ -127,6 +130,7 @@ class AppState extends ChangeNotifier {
   void _commit({bool fromSync = false, bool notify = true}) {
     alerted.removeWhere((k, _) => !_rem.any((r) => r.id == k.split('#').first.split('!').first.split('@').first));
     snoozedUntil.removeWhere((k, _) => !_rem.any((r) => r.id == k));
+    reportDue.removeWhere((k, _) => !_rem.any((r) => r.id == k && !r.deleted));
     _p?.setString(
       'data',
       jsonEncode({
@@ -137,7 +141,7 @@ class AppState extends ChangeNotifier {
         'reminders': _rem.map((r) => r.toJson()).toList(),
         'occ': _occ.map((o) => o.toJson()).toList(),
         'cats': categories.map((c) => c.toJson()).toList(),
-        'sound': soundId, 'csounds': customSounds, 'alerted': alerted, 'snz': snoozedUntil,
+        'sound': soundId, 'csounds': customSounds, 'alerted': alerted, 'snz': snoozedUntil, 'rdue': reportDue,
         'syncUrl': syncUrl, 'syncAuto': syncAuto, 'lastSync': lastSyncMs,
         'token': authToken, 'phone': accountPhone, 'uname': accountName, 'avatar': avatarName, 'avdirty': avatarDirty,
         'tray': closeToTray, 'startup': autoStart,
@@ -154,7 +158,11 @@ class AppState extends ChangeNotifier {
   void setSystemFont(bool v) { systemFont = v; _commit(); }
   void setFontSize(int v) { fontSize = v; _commit(); }
   void setAccentColor(int argb) { accentValue = argb; _commit(); }
-  void setFollowUp(int v) { followUpMin = v; _commit(); }
+  void setFollowUp(int v) {
+    followUpMin = v;
+    if (v == 0) reportDue.clear();
+    _commit();
+  }
   void setThemeMode(int v) { themeMode = v; _commit(); }
   void setSilentAfter(int v) { silentAfter = v; _commit(); }
   void setSnooze(int v) { snooze = v; _commit(); }
@@ -245,6 +253,19 @@ class AppState extends ChangeNotifier {
     _commit(fromSync: true, notify: false);
   }
 
+  // ----- پنجرهٔ ثبت گزارش (هر N دقیقه تا گزارش نوشته شود) -----
+  void scheduleReport(String id) {
+    final r = byId(id);
+    if (followUpMin <= 0 || r == null || !r.askReport) return;
+    reportDue[id] = appNow().add(Duration(minutes: followUpMin)).millisecondsSinceEpoch;
+    _commit(fromSync: true, notify: false);
+  }
+
+  void reportSaved(String id) {
+    reportDue.remove(id);
+    _commit(fromSync: true, notify: false);
+  }
+
   // ----- ناوبری -----
   void setTab(int i) { tab = i; notifyListeners(); }
   void openCalendarOn(Jalali j) { calendarFocus = j; tab = 1; notifyListeners(); }
@@ -332,8 +353,25 @@ class AppState extends ChangeNotifier {
   /// فایل تصویر فقط وقتی پاک می‌شود که هیچ یادآوری‌ای از آن استفاده نکند
   void gcImage(String? name) {
     if (name == null) return;
-    if (_rem.any((r) => !r.deleted && r.image == name)) return;
+    if (_rem.any((r) => !r.deleted && _imagesOf(r).contains(name))) return;
+    if (name == avatarName) return;
     deleteImageFile(name);
+  }
+
+  Set<String> _imagesOf(Reminder r) => {
+        if (r.image != null) r.image!,
+        for (final e in r.log)
+          if (e['img'] is String) e['img'] as String,
+      };
+
+  Future<String?> saveImageBytes(Uint8List bytes) async {
+    try {
+      final name = 'img_${newId()}.jpg';
+      await File(imagePath(name)).writeAsBytes(bytes);
+      return name;
+    } catch (_) {
+      return null;
+    }
   }
 
   // ----- یادآوری‌ها -----
@@ -357,12 +395,13 @@ class AppState extends ChangeNotifier {
     String? image,
     int repeatType = 0,
     int repeatN = 1,
+    bool askReport = true,
   }) {
     _rem = [
       ..._rem,
       Reminder(
         id: newId(), title: title, time: time, note: note, catId: catId, image: image,
-        repeatType: repeatType, repeatN: repeatN, updatedAt: nowMs(),
+        repeatType: repeatType, repeatN: repeatN, updatedAt: nowMs(), askReport: askReport,
         log: [{'t': nowMs(), 'k': 'created', 'x': ''}],
       ),
     ];
@@ -378,6 +417,7 @@ class AppState extends ChangeNotifier {
     String? image,
     int repeatType = 0,
     int repeatN = 1,
+    bool askReport = true,
   }) {
     for (final r in _rem) {
       if (r.id == id) {
@@ -388,6 +428,8 @@ class AppState extends ChangeNotifier {
         r.image = image;
         r.repeatType = repeatType;
         r.repeatN = repeatN;
+        r.askReport = askReport;
+        if (!askReport) reportDue.remove(id);
         r.updatedAt = nowMs();
       }
     }
@@ -413,15 +455,19 @@ class AppState extends ChangeNotifier {
     final oldTime = rem.time;
     final copy = Reminder(
       id: newId(), title: rem.title, time: oldTime, done: true,
-      note: rem.note, catId: rem.catId, image: rem.image, updatedAt: nowMs(),
+      note: rem.note, catId: rem.catId, image: rem.image, updatedAt: nowMs(), askReport: rem.askReport,
       log: [...rem.log, {'t': nowMs(), 'k': 'done', 'x': ''}],
     );
     rem.log.clear();
+    final due = reportDue.remove(rem.id);
+    if (due != null) reportDue[copy.id] = due;
     rem.time = nextOccurrence(rem, appNow());
     rem.updatedAt = nowMs();
     _rem = [..._rem, copy];
     _commit();
     return () {
+      final d2 = reportDue.remove(copy.id);
+      if (d2 != null) reportDue[rem.id] = d2;
       copy.deleted = true;
       copy.updatedAt = nowMs();
       rem.time = oldTime;
@@ -443,23 +489,25 @@ class AppState extends ChangeNotifier {
   }
 
   void deleteReminder(String id) {
-    String? img;
+    final imgs = <String>{};
     for (final r in _rem) {
       if (r.id == id) {
-        img = r.image;
+        imgs.addAll(_imagesOf(r));
         r.deleted = true;
         r.updatedAt = nowMs();
       }
     }
-    gcImage(img);
+    for (final i in imgs) {
+      gcImage(i);
+    }
     _commit();
   }
 
   void clearArchive() {
-    final imgs = <String?>{};
+    final imgs = <String>{};
     for (final r in _rem) {
       if (r.done && !r.deleted) {
-        imgs.add(r.image);
+        imgs.addAll(_imagesOf(r));
         r.deleted = true;
         r.updatedAt = nowMs();
       }
@@ -471,10 +519,10 @@ class AppState extends ChangeNotifier {
   }
 
   // ----- گردش کار و گزارش -----
-  void addLog(String id, String kind, [String text = '']) {
+  void addLog(String id, String kind, [String text = '', String? image]) {
     for (final r in _rem) {
       if (r.id == id) {
-        r.log.add({'t': nowMs(), 'k': kind, 'x': text});
+        r.log.add({'t': nowMs(), 'k': kind, 'x': text, if (image != null) 'img': image});
         r.updatedAt = nowMs();
       }
     }
@@ -525,7 +573,7 @@ class AppState extends ChangeNotifier {
   }
 
   /// نام تصاویری که یادآوری‌های زندهٔ فعلی به آن‌ها اشاره می‌کنند
-  Set<String> get usedImages => _rem.where((r) => !r.deleted && r.image != null).map((r) => r.image!).toSet();
+  Set<String> get usedImages => {for (final r in _rem) if (!r.deleted) ..._imagesOf(r)};
 }
 
 // ---------- تکرار ----------

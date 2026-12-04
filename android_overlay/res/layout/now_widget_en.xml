@@ -17,7 +17,9 @@
         android:background="@drawable/now_card_white"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="6dp">
+        android:paddingHorizontal="6dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="16dp">
 
             <TextView
                 android:id="@+id/wd_month"

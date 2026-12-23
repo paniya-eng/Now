@@ -395,14 +395,13 @@ class ProfilePage extends StatelessWidget {
           _sub(context, tr('server_group'), const [SyncPanel()]),
           _sub(context, tr('widget_title'), [
             Text(Platform.isWindows ? tr('widget_howto_win') : tr('widget_howto_android'), style: TextStyle(fontSize: 13, color: context.sub)),
-            if (Platform.isWindows) ...[
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: () => Desktop.instance.enterWidget(),
-                icon: AppIcon('clock', size: 18, color: context.accent),
-                label: Text(tr('widget_mode')),
+            if (Platform.isWindows)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr('widget_enable')),
+                value: app.widgetEnabled,
+                onChanged: (v) => Desktop.instance.setWidgetEnabled(v),
               ),
-            ],
           ]),
           if (Platform.isWindows)
             _sub(context, tr('desktop_group'), [

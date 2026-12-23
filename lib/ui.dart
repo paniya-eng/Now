@@ -309,8 +309,11 @@ class NumberSpinner extends StatefulWidget {
     this.label,
     this.wrap = true,
     this.pad = 2,
+    this.width = 72,
+    this.fontSize = 32,
   });
   final int min, max, value, pad;
+  final double width, fontSize;
   final bool wrap;
   final String? label;
   final ValueChanged<int> onChanged;
@@ -361,7 +364,7 @@ class _NumberSpinnerState extends State<NumberSpinner> {
         onTapUp: (_) => _release(),
         onTapCancel: _release,
         child: Container(
-          width: 72,
+          width: widget.width,
           height: 42,
           alignment: Alignment.center,
           child: AppIcon(icon, size: 26, color: context.accent),
@@ -390,11 +393,11 @@ class _NumberSpinnerState extends State<NumberSpinner> {
           },
           onVerticalDragEnd: (_) => _acc = 0,
           child: Container(
-            width: 72,
+            width: widget.width,
             padding: const EdgeInsets.symmetric(vertical: 8),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: context.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
-            child: Text(nd(_v.toString().padLeft(widget.pad, '0')), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+            child: Text(nd(_v.toString().padLeft(widget.pad, '0')), style: TextStyle(fontSize: widget.fontSize, fontWeight: FontWeight.bold)),
           ),
         ),
         _btn(context, 'chevron-down', -1),

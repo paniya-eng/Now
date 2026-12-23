@@ -10,7 +10,7 @@ import 'data.dart';
 import 'jalali.dart';
 import 'strings.dart';
 
-const kVersion = '0.6.1';
+const kVersion = '0.7.0';
 
 final AppState app = AppState();
 
@@ -59,6 +59,8 @@ class AppState extends ChangeNotifier {
   // ویندوز
   bool closeToTray = true;
   bool autoStart = false;
+  bool widgetEnabled = false; // ویجت دسکتاپ (فرایند جدا)
+  int hijriOffset = 0; // تصحیح تقویم قمری (روز)
 
   VoidCallback? onDataChanged;
 
@@ -73,6 +75,7 @@ class AppState extends ChangeNotifier {
   Future<void> load() async {
     try {
       _p = await SharedPreferences.getInstance();
+      await _p!.reload();
       final raw = _p!.getString('data');
       if (raw != null) {
         final m = jsonDecode(raw) as Map<String, dynamic>;
@@ -114,6 +117,8 @@ class AppState extends ChangeNotifier {
         lastSyncMs = (m['lastSync'] as int?) ?? 0;
         closeToTray = (m['tray'] as bool?) ?? true;
         autoStart = (m['startup'] as bool?) ?? false;
+        widgetEnabled = (m['widget'] as bool?) ?? false;
+        hijriOffset = (m['hoff'] as int?) ?? 0;
       }
     } catch (_) {}
     try {
@@ -125,6 +130,12 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
     Tr.lang = lang;
     Jalali.clock = appNow;
+  }
+
+  /// فرایند ویجت ویندوز: تنظیمات تازهٔ برنامهٔ اصلی را از دیسک می‌خواند (هرگز چیزی نمی‌نویسد)
+  Future<void> reloadFromDisk() async {
+    await load();
+    notifyListeners();
   }
 
   void _commit({bool fromSync = false, bool notify = true}) {
@@ -144,7 +155,7 @@ class AppState extends ChangeNotifier {
         'sound': soundId, 'csounds': customSounds, 'alerted': alerted, 'snz': snoozedUntil, 'rdue': reportDue,
         'syncUrl': syncUrl, 'syncAuto': syncAuto, 'lastSync': lastSyncMs,
         'token': authToken, 'phone': accountPhone, 'uname': accountName, 'avatar': avatarName, 'avdirty': avatarDirty,
-        'tray': closeToTray, 'startup': autoStart,
+        'tray': closeToTray, 'startup': autoStart, 'widget': widgetEnabled, 'hoff': hijriOffset,
       }),
     );
     if (notify) notifyListeners();
@@ -169,6 +180,8 @@ class AppState extends ChangeNotifier {
   void setClockOffset(int minutes) { clockOffsetMin = minutes; _commit(); }
   void setCloseToTray(bool v) { closeToTray = v; _commit(); }
   void setAutoStart(bool v) { autoStart = v; _commit(); }
+  void setWidgetEnabled(bool v) { widgetEnabled = v; _commit(); }
+  void setHijriOffset(int v) { hijriOffset = v; _commit(); }
   void setSyncServer(String url, bool auto) {
     syncUrl = url.trim();
     syncAuto = auto;

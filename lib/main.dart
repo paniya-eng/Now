@@ -18,6 +18,10 @@ import 'ui.dart';
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   await app.load();
+  if (args.contains('--widget')) {
+    runApp(const WidgetApp());
+    return;
+  }
   await Desktop.instance.init(args);
   Notifier.init();
   SyncService.instance.start();
@@ -63,10 +67,7 @@ class NowApp extends StatelessWidget {
             child: child!,
           ),
         ),
-        home: ValueListenableBuilder<bool>(
-          valueListenable: Desktop.instance.widgetMode,
-          builder: (_, w, __) => w ? const DesktopWidget() : const Shell(),
-        ),
+        home: const Shell(),
       ),
     );
   }

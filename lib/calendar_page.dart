@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_state.dart';
+import 'converter_panel.dart';
 import 'data.dart';
 import 'fmt.dart';
 import 'jalali.dart';
@@ -126,6 +127,17 @@ class _CalendarPageState extends State<CalendarPage> {
                   ]),
                 ),
               ]),
+            ),
+            const SizedBox(height: 12),
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: CollapsibleSection(
+                title: tr('converter'),
+                bold: true,
+                icon: 'calendar-days',
+                initiallyExpanded: false,
+                child: ConverterPanel(selected: _sel),
+              ),
             ),
           ],
         );

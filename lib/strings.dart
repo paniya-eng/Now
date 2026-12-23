@@ -93,9 +93,14 @@ class Tr {
     'custom_color': 'رنگ دلخواه', 'pick_color': 'انتخاب رنگ', 'exit_app': 'خروج کامل از برنامه',
     'close_min': 'دکمهٔ × پنجره را کوچک می‌کند و برنامه برای زنگ در پس‌زمینه می‌ماند',
     'widget_title': 'ویجت‌ها', 'widget_howto_android': 'ویجت اندروید: روی صفحهٔ اصلی گوشی انگشتت را نگه دار ← Widgets ← «Now / الآن» (دو مدل: سفید و شفاف) ← ویجت را روی صفحه بگذار.',
-    'widget_howto_win': 'ویجت ویندوز: روی دکمهٔ زیر بزن؛ یک پنجرهٔ کوچک همیشه‌روی‌صفحه در گوشهٔ بالا-راست دسکتاپ باز می‌شود. با دکمهٔ ⤢ یا بستن پنجره به برنامه برمی‌گردی.',
+    'widget_howto_win': 'ویجت ویندوز: کلید زیر را روشن کن؛ فقط دو کارت تاریخ و ساعت کنار دسکتاپ (بالا-راست) می‌ماند، پشت برنامه‌ها. با کشیدن جابه‌جا می‌شود و با لمس آن، صفحهٔ اصلی برنامه باز می‌شود. برای اینکه با روشن شدن ویندوز بالا بیاید، «اجرا با روشن شدن ویندوز» را هم روشن کن.',
     'ask_report': 'درخواست ثبت گزارش برای این یادآوری', 'report_image_normal': 'عکس معمولی', 'report_image_crop': 'عکس برش‌خورده (مدرک)',
     'crop_title': 'برش تصویر', 'crop_apply': 'اعمال',
+    'converter': 'تبدیل تاریخ', 'cal_jalali': 'شمسی', 'cal_gregorian': 'میلادی', 'cal_hijri': 'قمری', 'hijri_fix': 'تصحیح قمری (روز)',
+    'hijri_note': 'تقویم قمری رسمی ایران به رؤیت هلال بستگی دارد و با محاسبه ممکن است ۱ تا ۲ روز فرق کند؛ در صورت نیاز تصحیح کن.',
+    'from_selected': 'روز انتخاب‌شدهٔ تقویم', 'days_to_today': 'فاصله تا امروز', 'days_to_selected': 'فاصله تا روز انتخاب‌شده',
+    'days_after': 'روز بعد', 'days_before': 'روز قبل', 'same_day': 'همان روز', 'add_days': 'اضافه یا کم کردن روز', 'day_word': 'روز', 'hijri_suffix': 'هـ.ق',
+    'widget_enable': 'نمایش ویجت روی دسکتاپ (همیشه، پشت برنامه‌ها)',
     'select_date': 'انتخاب تاریخ', 'select_time': 'انتخاب ساعت', 'empty_title': 'عنوان را وارد کن',
   };
 
@@ -163,9 +168,14 @@ class Tr {
     'custom_color': 'Custom color', 'pick_color': 'Pick a color', 'exit_app': 'Quit app completely',
     'close_min': 'The × button minimizes the window and keeps the app running for alarms',
     'widget_title': 'Widgets', 'widget_howto_android': 'Android widget: long-press the home screen → Widgets → "Now / الآن" (two styles: white and transparent) → place it on the screen.',
-    'widget_howto_win': 'Windows widget: tap the button below; a small always-on-top window opens at the top-right of the desktop. Use the ⤢ button or close the window to return to the app.',
+    'widget_howto_win': 'Windows widget: turn the switch on; only the date and clock cards stay on the desktop (top-right), behind your apps. Drag to move it; tap it to open the main screen. Also turn on "Start with Windows" so it appears when Windows starts.',
     'ask_report': 'Ask for a report on this reminder', 'report_image_normal': 'Normal photo', 'report_image_crop': 'Cropped photo (document)',
     'crop_title': 'Crop image', 'crop_apply': 'Apply',
+    'converter': 'Date converter', 'cal_jalali': 'Jalali', 'cal_gregorian': 'Gregorian', 'cal_hijri': 'Hijri', 'hijri_fix': 'Hijri correction (days)',
+    'hijri_note': "Iran's official Hijri calendar depends on moon sighting, so the computed date can differ by 1–2 days; adjust if needed.",
+    'from_selected': 'Calendar selected day', 'days_to_today': 'Distance to today', 'days_to_selected': 'Distance to selected day',
+    'days_after': 'days after', 'days_before': 'days before', 'same_day': 'same day', 'add_days': 'Add or subtract days', 'day_word': 'days', 'hijri_suffix': 'AH',
+    'widget_enable': 'Show desktop widget (always, behind apps)',
     'select_date': 'Select date', 'select_time': 'Select time', 'empty_title': 'Enter a title',
   };
 }
